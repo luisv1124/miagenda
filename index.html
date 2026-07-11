@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiAgenda Saludable - Prototipo Sprint 2</title>
+  <style>
+    :root{
+      --green:#0f8b5f;
+      --green-2:#16a36f;
+      --green-3:#dff5eb;
+      --teal:#0e6f68;
+      --ink:#16312b;
+      --muted:#6f7f7a;
+      --soft:#f6faf8;
+      --line:#dbe7e2;
+      --yellow:#fff3cf;
+      --danger:#d34a4a;
+      --white:#ffffff;
+      --shadow:0 12px 35px rgba(25,70,58,.10);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--ink);
+      background:linear-gradient(180deg,#eef8f4 0,#f9fcfb 100%);
+      min-height:100vh;
+    }
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .app-shell{min-height:100vh}
+    .topbar{
+      position:sticky;top:0;z-index:20;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 24px;background:rgba(255,255,255,.92);
+      border-bottom:1px solid var(--line);backdrop-filter:blur(12px)
+    }
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800}
+    .brand-badge{
+      width:42px;height:42px;border-radius:14px;
+      display:grid;place-items:center;background:linear-gradient(135deg,var(--green),var(--green-2));
+      color:white;font-size:22px;box-shadow:var(--shadow)
+    }
+    .brand small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+    .top-actions{display:flex;gap:10px;align-items:center}
+    .pill{padding:8px 12px;border-radius:999px;background:var(--green-3);color:var(--green);font-weight:700;font-size:13px}
+    .btn{
+      border:none;border-radius:12px;padding:11px 16px;font-weight:750;
+      transition:.18s transform,.18s opacity,.18s box-shadow
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(135deg,var(--green),var(--green-2));color:#fff;box-shadow:0 8px 20px rgba(15,139,95,.20)}
+    .btn-soft{background:var(--green-3);color:var(--green)}
+    .btn-outline{background:#fff;color:var(--green);border:1px solid #a9d6c4}
+    .btn-danger{background:#fff1f1;color:var(--danger);border:1px solid #f0bcbc}
+    .btn-sm{padding:8px 11px;font-size:13px}
+    .layout{
+      display:grid;grid-template-columns:250px 1fr;gap:24px;
+      max-width:1440px;margin:0 auto;padding:24px
+    }
+    .sidebar{
+      background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+      padding:18px;box-shadow:var(--shadow);height:fit-content;position:sticky;top:88px
+    }
+    .navbtn{
+      width:100%;display:flex;gap:10px;align-items:center;padding:12px 14px;
+      border:none;background:transparent;border-radius:12px;color:var(--ink);font-weight:700;text-align:left
+    }
+    .navbtn:hover,.navbtn.active{background:var(--green-3);color:var(--green)}
+    .main{min-width:0}
+    .page{display:none}
+    .page.active{display:block}
+    .hero{
+      background:linear-gradient(135deg,#0e6f68,#16a36f);
+      color:white;border-radius:28px;padding:28px;box-shadow:var(--shadow);
+      display:grid;grid-template-columns:1.5fr .8fr;gap:20px;align-items:center
+    }
+    .hero h1{margin:0 0 10px;font-size:34px;line-height:1.08}
+    .hero p{margin:0;color:#e4fff5;max-width:740px}
+    .hero-card{
+      background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+      border-radius:20px;padding:18px
+    }
+    .grid{display:grid;gap:18px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card{
+      background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+      padding:20px;box-shadow:var(--shadow)
+    }
+    .card h3{margin:0 0 8px}
+    .section-head{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      margin:24px 0 12px
+    }
+    .section-head h2{margin:0}
+    .kpi{font-size:34px;font-weight:850;color:var(--green)}
+    .muted{color:var(--muted)}
+    .list{display:grid;gap:10px}
+    .activity{
+      display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+      padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff
+    }
+    .activity.done{background:#f0fbf6;opacity:.82}
+    .activity .icon{
+      width:40px;height:40px;border-radius:12px;background:var(--green-3);
+      display:grid;place-items:center;font-size:20px
+    }
+    .activity-title{font-weight:800}
+    .activity-meta{font-size:13px;color:var(--muted);margin-top:3px}
+    .row-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .field{display:grid;gap:7px}
+    .field.full{grid-column:1/-1}
+    label{font-weight:750;font-size:13px}
+    input,select,textarea{
+      width:100%;border:1px solid #cdded7;background:#fff;border-radius:12px;
+      padding:11px 12px;color:var(--ink);outline:none
+    }
+    input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(15,139,95,.10)}
+    .schedule{
+      display:grid;grid-template-columns:72px 1fr;gap:8px
+    }
+    .time-label{font-size:12px;color:var(--muted);padding-top:10px}
+    .slot{border-left:4px solid var(--green);background:#eef9f4;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+    .slot.work{border-color:#87938f;background:#f2f4f3}
+    .slot.food{border-color:#e7b43c;background:#fff8e6}
+    .slot.exercise{border-color:#16a36f;background:#ebfaf3}
+    .progress-wrap{display:grid;grid-template-columns:160px 1fr;gap:20px;align-items:center}
+    .ring{
+      --p:0;
+      width:150px;height:150px;border-radius:50%;
+      display:grid;place-items:center;
+      background:conic-gradient(var(--green) calc(var(--p)*1%), #e7efeb 0);
+      position:relative
+    }
+    .ring::after{
+      content:"";position:absolute;width:112px;height:112px;border-radius:50%;background:#fff
+    }
+    .ring strong{position:relative;z-index:1;font-size:30px}
+    .notice{
+      padding:14px 16px;border-radius:14px;background:var(--yellow);border:1px solid #f2d889;color:#664f10
+    }
+    .empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #bfd0c9;border-radius:14px;background:#fbfdfc}
+    .auth-wrap{
+      min-height:100vh;display:grid;place-items:center;padding:28px;
+      background:
+        radial-gradient(circle at 10% 10%,rgba(22,163,111,.17),transparent 25%),
+        radial-gradient(circle at 90% 20%,rgba(14,111,104,.16),transparent 22%),
+        #f7fbf9
+    }
+    .auth-card{
+      width:min(980px,100%);display:grid;grid-template-columns:1fr 1fr;
+      overflow:hidden;border-radius:30px;background:white;box-shadow:0 30px 70px rgba(27,76,62,.18)
+    }
+    .auth-side{
+      padding:46px;background:linear-gradient(145deg,#0e6f68,#16a36f);color:white;
+      display:flex;flex-direction:column;justify-content:space-between;min-height:600px
+    }
+    .auth-side h1{font-size:46px;line-height:1.02;margin:0 0 16px}
+    .auth-side p{color:#e2fff4}
+    .auth-main{padding:42px}
+    .tabs{display:flex;gap:8px;background:#f0f5f3;padding:5px;border-radius:12px;margin-bottom:24px}
+    .tab{flex:1;border:none;padding:10px;border-radius:9px;background:transparent;font-weight:800}
+    .tab.active{background:white;color:var(--green);box-shadow:0 4px 12px rgba(0,0,0,.06)}
+    .toast{
+      position:fixed;right:20px;bottom:20px;background:var(--ink);color:white;
+      padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);z-index:99
+    }
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(10,30,24,.52);display:grid;place-items:center;
+      padding:20px;z-index:80
+    }
+    .modal{
+      width:min(640px,100%);background:#fff;border-radius:22px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.25)
+    }
+    .modal-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
+    .modal-head h3{margin:0}
+    .close{border:none;background:#f0f5f3;border-radius:10px;width:36px;height:36px}
+    .footer-note{font-size:12px;color:var(--muted);margin-top:16px}
+    @media (max-width:980px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{position:static;display:flex;gap:8px;overflow:auto}
+      .navbtn{width:auto;white-space:nowrap}
+      .hero{grid-template-columns:1fr}
+      .grid-3{grid-template-columns:1fr}
+      .auth-card{grid-template-columns:1fr}
+      .auth-side{min-height:auto}
+    }
+    @media (max-width:700px){
+      .topbar{padding:12px 14px}
+      .layout{padding:14px}
+      .grid-2,.form-grid{grid-template-columns:1fr}
+      .progress-wrap{grid-template-columns:1fr;justify-items:center}
+      .auth-main,.auth-side{padding:26px}
+      .auth-side h1{font-size:38px}
+      .top-actions .pill{display:none}
+    }
+  </style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <section class="auth-side">
+      <div>
+        <div class="brand-badge" style="margin-bottom:24px">✓</div>
+        <h1>MiAgenda<br>Saludable</h1>
+        <p>Organiza hábitos saludables alrededor de tu jornada laboral, incluso cuando tienes poco tiempo.</p>
+      </div>
+      <div class="notice" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)">
+        Prototipo académico interactivo – Sprint 2
+      </div>
+    </section>
+    <section class="auth-main">
+      <div class="tabs">
+        <button class="tab active" data-auth-tab="login">Iniciar sesión</button>
+        <button class="tab" data-auth-tab="register">Registrarse</button>
+      </div>
+
+      <form id="loginForm">
+        <h2>Bienvenido de nuevo</h2>
+        <p class="muted">Ingresa tus datos para continuar.</p>
+        <div class="field"><label>Correo electrónico</label><input id="loginEmail" type="email" required placeholder="ejemplo@correo.com"></div>
+        <div class="field" style="margin-top:12px"><label>Contraseña</label><input id="loginPassword" type="password" required placeholder="••••••••"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:18px">Iniciar sesión</button>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <h2>Crea tu cuenta</h2>
+        <p class="muted">Tus datos se guardan solo en este navegador.</p>
+        <div class="form-grid">
+          <div class="field"><label>Nombre</label><input id="regName" required></div>
+          <div class="field"><label>Edad</label><input id="regAge" type="number" min="18" max="99" required></div>
+          <div class="field full"><label>Correo electrónico</label><input id="regEmail" type="email" required></div>
+          <div class="field full"><label>Contraseña</label><input id="regPassword" type="password" minlength="4" required></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:18px">Crear cuenta</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<div id="appScreen" class="app-shell hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">✓</div>
+      <div>MiAgenda Saludable<small>Agenda inteligente con planificación personalizada</small></div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="userPill">Usuario</span>
+      <button class="btn btn-outline btn-sm" id="logoutBtn">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="navbtn active" data-page="dashboard">🏠 Inicio</button>
+      <button class="navbtn" data-page="profile">⚙️ Mi jornada</button>
+      <button class="navbtn" data-page="agenda">📅 Agenda</button>
+      <button class="navbtn" data-page="progress">📊 Progreso</button>
+      <button class="navbtn" data-page="about">ℹ️ Acerca del prototipo</button>
+    </aside>
+
+    <main class="main">
+      <section id="dashboard" class="page active">
+        <div class="hero">
+          <div>
+            <p id="todayLabel" style="margin-bottom:8px">Hoy</p>
+            <h1 id="helloTitle">¡Buenos días!</h1>
+            <p>Tu agenda se adapta a tu tiempo disponible para ayudarte a mantener hábitos saludables durante jornadas laborales extensas.</p>
+          </div>
+          <div class="hero-card">
+            <div class="muted" style="color:#cffff0">Tu jornada laboral</div>
+            <div style="font-size:26px;font-weight:850;margin-top:4px" id="heroWorkHours">Aún no configurada</div>
+            <div style="margin-top:8px" id="heroAvailability">Configura tu disponibilidad</div>
+          </div>
+        </div>
+
+        <div class="section-head"><h2>Resumen de hoy</h2><button class="btn btn-primary btn-sm" id="quickAddBtn">+ Añadir actividad</button></div>
+        <div class="grid grid-3">
+          <div class="card"><div class="muted">Actividades planificadas</div><div class="kpi" id="kpiPlanned">0</div></div>
+          <div class="card"><div class="muted">Actividades completadas</div><div class="kpi" id="kpiDone">0</div></div>
+          <div class="card"><div class="muted">Cumplimiento del día</div><div class="kpi" id="kpiPercent">0%</div></div>
+        </div>
+
+        <div class="section-head"><h2>Tu plan para hoy</h2><button class="btn btn-soft btn-sm" id="autoPlanBtn">Organizar mi día automáticamente</button></div>
+        <div id="todayActivities" class="list"></div>
+      </section>
+
+      <section id="profile" class="page">
+        <div class="section-head"><h2>Mi jornada y disponibilidad</h2></div>
+        <div class="card">
+          <p class="muted">La agenda utiliza estos datos para proponer actividades saludables que se adapten a tu rutina laboral.</p>
+          <form id="profileForm" class="form-grid">
+            <div class="field"><label>Hora de entrada al trabajo</label><input id="workStart" type="time" required></div>
+            <div class="field"><label>Hora de salida del trabajo</label><input id="workEnd" type="time" required></div>
+            <div class="field"><label>Tiempo de traslado de ida (minutos)</label><input id="commuteOut" type="number" min="0" max="240" value="45"></div>
+            <div class="field"><label>Tiempo de traslado de vuelta (minutos)</label><input id="commuteBack" type="number" min="0" max="240" value="45"></div>
+            <div class="field"><label>Minutos disponibles por la mañana</label><input id="morningFree" type="number" min="0" max="240" value="20"></div>
+            <div class="field"><label>Minutos disponibles por la noche</label><input id="nightFree" type="number" min="0" max="240" value="30"></div>
+            <div class="field full">
+              <label>Días laborales</label>
+              <select id="workDays" multiple size="5">
+                <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option>
+                <option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option>
+              </select>
+            </div>
+            <div class="field full"><label>Preferencia principal</label>
+              <select id="preference">
+                <option value="mixto">Equilibrar alimentación y actividad física</option>
+                <option value="alimentacion">Priorizar alimentación saludable</option>
+                <option value="actividad">Priorizar actividad física</option>
+              </select>
+            </div>
+            <div class="field full"><button class="btn btn-primary">Guardar configuración</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="agenda" class="page">
+        <div class="section-head">
+          <div><h2>Agenda inteligente</h2><div class="muted" id="agendaDateLabel"></div></div>
+          <div class="row-actions">
+            <button class="btn btn-soft btn-sm" id="agendaAutoPlanBtn">Autoorganizar</button>
+            <button class="btn btn-primary btn-sm" id="addActivityBtn">+ Nueva actividad</button>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Vista del día</h3>
+            <div id="timeline"></div>
+          </div>
+          <div class="card">
+            <h3>Actividades</h3>
+            <div id="agendaActivities" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="progress" class="page">
+        <div class="section-head"><h2>Mi progreso semanal</h2></div>
+        <div class="card">
+          <div class="progress-wrap">
+            <div class="ring" id="progressRing"><strong id="progressPercent">0%</strong></div>
+            <div>
+              <h3>Resumen de la semana</h3>
+              <p class="muted">El progreso se calcula con base en las actividades marcadas como completadas.</p>
+              <div class="grid grid-2">
+                <div><div class="muted">Completadas</div><div class="kpi" id="progressDone">0</div></div>
+                <div><div class="muted">Planificadas</div><div class="kpi" id="progressTotal">0</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="section-head"><h2>Indicadores</h2></div>
+        <div class="grid grid-3">
+          <div class="card"><div class="muted">Minutos de actividad física</div><div class="kpi" id="physicalMinutes">0</div></div>
+          <div class="card"><div class="muted">Actividades de alimentación</div><div class="kpi" id="foodCount">0</div></div>
+          <div class="card"><div class="muted">Racha estimada</div><div class="kpi" id="streak">0 días</div></div>
+        </div>
+      </section>
+
+      <section id="about" class="page">
+        <div class="section-head"><h2>Acerca del prototipo</h2></div>
+        <div class="card">
+          <h3>MiAgenda Saludable – Sprint 2</h3>
+          <p>Este prototipo académico permite registrar datos reales en el navegador, configurar una jornada laboral, crear actividades saludables, reorganizar horarios y visualizar el progreso.</p>
+          <div class="notice">
+            <strong>Punto de máximo dolor:</strong><br>
+            “La falta de tiempo ocasionada por las largas jornadas laborales dificulta mantener hábitos saludables”.
+          </div>
+          <p class="footer-note">Los datos se almacenan únicamente en el navegador mediante localStorage. No existe un servidor ni una base de datos externa; por ello, se trata de un prototipo funcional para demostración académica.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<div id="activityModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Nueva actividad</h3>
+      <button class="close" id="closeModal">✕</button>
+    </div>
+    <form id="activityForm" class="form-grid">
+      <input type="hidden" id="activityId">
+      <div class="field full"><label>Nombre de la actividad</label><input id="activityName" required placeholder="Ej.: Caminata breve"></div>
+      <div class="field"><label>Tipo</label>
+        <select id="activityType">
+          <option value="exercise">Actividad física</option>
+          <option value="food">Alimentación</option>
+          <option value="break">Pausa activa</option>
+          <option value="other">Otro hábito</option>
+        </select>
+      </div>
+      <div class="field"><label>Hora</label><input id="activityTime" type="time" required></div>
+      <div class="field"><label>Duración (minutos)</label><input id="activityDuration" type="number" min="1" max="240" value="10" required></div>
+      <div class="field"><label>Fecha</label><input id="activityDate" type="date" required></div>
+      <div class="field full"><label>Nota opcional</label><textarea id="activityNote" rows="3" placeholder="Detalle breve..."></textarea></div>
+      <div class="field full" style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn btn-outline" id="cancelModal">Cancelar</button>
+        <button class="btn btn-primary">Guardar actividad</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const KEY = "miagenda_saludable_v2";
+  const state = {
+    data: JSON.parse(localStorage.getItem(KEY) || '{"users":[],"currentUser":null}')
+  };
+
+  const $ = id => document.getElementById(id);
+  const todayISO = () => new Date().toISOString().slice(0,10);
+  const formatDate = d => new Date(d + "T12:00:00").toLocaleDateString("es-PE",{weekday:"long",day:"numeric",month:"long"});
+  const iconFor = t => ({exercise:"🚶",food:"🥗",break:"🧘",other:"✅"}[t] || "✅");
+  const typeLabel = t => ({exercise:"Actividad física",food:"Alimentación",break:"Pausa activa",other:"Otro hábito"}[t] || "Otro");
+
+  function save(){ localStorage.setItem(KEY, JSON.stringify(state.data)); }
+  function currentUser(){ return state.data.users.find(u=>u.email===state.data.currentUser); }
+  function toast(msg){ $("toast").textContent=msg; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),2200); }
+
+  function ensureUserDefaults(u){
+    u.profile ||= {workStart:"08:00",workEnd:"19:00",commuteOut:45,commuteBack:45,morningFree:20,nightFree:30,workDays:["1","2","3","4","5"],preference:"mixto"};
+    u.activities ||= [];
+  }
+
+  document.querySelectorAll("[data-auth-tab]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      document.querySelectorAll("[data-auth-tab]").forEach(x=>x.classList.remove("active"));
+      btn.classList.add("active");
+      const tab=btn.dataset.authTab;
+      $("loginForm").classList.toggle("hidden",tab!=="login");
+      $("registerForm").classList.toggle("hidden",tab!=="register");
+    });
+  });
+
+  $("registerForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const email=$("regEmail").value.trim().toLowerCase();
+    if(state.data.users.some(u=>u.email===email)) return toast("Ese correo ya está registrado.");
+    const u={name:$("regName").value.trim(),age:Number($("regAge").value),email,password:$("regPassword").value};
+    ensureUserDefaults(u);
+    state.data.users.push(u); state.data.currentUser=email; save(); enterApp();
+  });
+
+  $("loginForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const email=$("loginEmail").value.trim().toLowerCase();
+    const u=state.data.users.find(x=>x.email===email && x.password===$("loginPassword").value);
+    if(!u) return toast("Correo o contraseña incorrectos.");
+    state.data.currentUser=email; save(); enterApp();
+  });
+
+  $("logoutBtn").addEventListener("click",()=>{
+    state.data.currentUser=null; save();
+    $("appScreen").classList.add("hidden"); $("authScreen").classList.remove("hidden");
+  });
+
+  document.querySelectorAll(".navbtn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+      $(btn.dataset.page).classList.add("active");
+      renderAll();
+    });
+  });
+
+  function enterApp(){
+    const u=currentUser(); if(!u) return;
+    ensureUserDefaults(u); save();
+    $("authScreen").classList.add("hidden"); $("appScreen").classList.remove("hidden");
+    $("userPill").textContent=u.name;
+    $("helloTitle").textContent=`¡Buenos días, ${u.name.split(" ")[0]}!`;
+    loadProfile(); renderAll();
+  }
+
+  function loadProfile(){
+    const u=currentUser(), p=u.profile;
+    $("workStart").value=p.workStart; $("workEnd").value=p.workEnd;
+    $("commuteOut").value=p.commuteOut; $("commuteBack").value=p.commuteBack;
+    $("morningFree").value=p.morningFree; $("nightFree").value=p.nightFree;
+    $("preference").value=p.preference;
+    [...$("workDays").options].forEach(o=>o.selected=p.workDays.includes(o.value));
+  }
+
+  $("profileForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const u=currentUser();
+    u.profile={
+      workStart:$("workStart").value,workEnd:$("workEnd").value,
+      commuteOut:Number($("commuteOut").value),commuteBack:Number($("commuteBack").value),
+      morningFree:Number($("morningFree").value),nightFree:Number($("nightFree").value),
+      workDays:[...$("workDays").selectedOptions].map(o=>o.value),
+      preference:$("preference").value
+    };
+    save(); renderAll(); toast("Configuración guardada.");
+  });
+
+  function openModal(activity=null){
+    $("activityModal").classList.remove("hidden");
+    $("modalTitle").textContent=activity?"Editar actividad":"Nueva actividad";
+    $("activityId").value=activity?.id||"";
+    $("activityName").value=activity?.name||"";
+    $("activityType").value=activity?.type||"exercise";
+    $("activityTime").value=activity?.time||"19:45";
+    $("activityDuration").value=activity?.duration||10;
+    $("activityDate").value=activity?.date||todayISO();
+    $("activityNote").value=activity?.note||"";
+  }
+  function closeModal(){ $("activityModal").classList.add("hidden"); }
+  ["closeModal","cancelModal"].forEach(id=>$(id).addEventListener("click",closeModal));
+  $("quickAddBtn").addEventListener("click",()=>openModal());
+  $("addActivityBtn").addEventListener("click",()=>openModal());
+
+  $("activityForm").addEventListener("submit",e=>{
+    e.preventDefault(); const u=currentUser(); const id=$("activityId").value;
+    const data={
+      id:id||String(Date.now()),name:$("activityName").value.trim(),type:$("activityType").value,
+      time:$("activityTime").value,duration:Number($("activityDuration").value),
+      date:$("activityDate").value,note:$("activityNote").value.trim(),done:false
+    };
+    if(id){ const i=u.activities.findIndex(a=>a.id===id); data.done=u.activities[i].done; u.activities[i]=data; }
+    else u.activities.push(data);
+    save(); closeModal(); renderAll(); toast("Actividad guardada.");
+  });
+
+  function autoPlan(){
+    const u=currentUser(), p=u.profile, date=todayISO();
+    const existing=u.activities.filter(a=>a.date===date);
+    if(existing.length && !confirm("Ya tienes actividades para hoy. ¿Deseas añadir sugerencias automáticas?")) return;
+
+    const suggestions=[
+      {name:"Desayuno saludable",type:"food",time:"07:00",duration:15},
+      {name:"Pausa activa",type:"break",time:"10:30",duration:5},
+      {name:"Almuerzo balanceado",type:"food",time:"13:30",duration:30},
+      {name:"Caminata breve",type:"exercise",time:"19:45",duration:15},
+      {name:"Cena ligera",type:"food",time:"21:00",duration:20}
+    ];
+    if(p.workStart && p.workStart<"07:30") suggestions[0].time="06:20";
+    if(p.workEnd && p.workEnd>"20:00") suggestions[3].time="20:30";
+    suggestions.forEach(s=>{
+      u.activities.push({id:String(Date.now()+Math.random()),date,...s,note:"Sugerencia automática basada en tu jornada laboral.",done:false});
+    });
+    save(); renderAll(); toast("Tu día fue organizado automáticamente.");
+  }
+  $("autoPlanBtn").addEventListener("click",autoPlan);
+  $("agendaAutoPlanBtn").addEventListener("click",autoPlan);
+
+  function activitiesFor(date){ return currentUser().activities.filter(a=>a.date===date).sort((a,b)=>a.time.localeCompare(b.time)); }
+
+  function activityHTML(a){
+    return `<div class="activity ${a.done?"done":""}">
+      <div class="icon">${iconFor(a.type)}</div>
+      <div>
+        <div class="activity-title">${a.name}</div>
+        <div class="activity-meta">${a.time} · ${a.duration} min · ${typeLabel(a.type)}${a.note?" · "+a.note:""}</div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-soft btn-sm" onclick="toggleDone('${a.id}')">${a.done?"Desmarcar":"Cumplida"}</button>
+        <button class="btn btn-outline btn-sm" onclick="editActivity('${a.id}')">Editar</button>
+        <button class="btn btn-outline btn-sm" onclick="reschedule('${a.id}')">Reprogramar</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteActivity('${a.id}')">Eliminar</button>
+      </div>
+    </div>`;
+  }
+
+  window.toggleDone=id=>{
+    const a=currentUser().activities.find(x=>x.id===id); a.done=!a.done; save(); renderAll();
+  };
+  window.editActivity=id=>openModal(currentUser().activities.find(x=>x.id===id));
+  window.deleteActivity=id=>{
+    if(!confirm("¿Eliminar esta actividad?")) return;
+    const u=currentUser(); u.activities=u.activities.filter(a=>a.id!==id); save(); renderAll();
+  };
+  window.reschedule=id=>{
+    const a=currentUser().activities.find(x=>x.id===id);
+    const newTime=prompt("Nuevo horario sugerido (HH:MM):", addMinutes(a.time,35));
+    if(!newTime) return;
+    a.time=newTime; a.note="Actividad reprogramada según disponibilidad.";
+    save(); renderAll(); toast("Actividad reprogramada.");
+  };
+
+  function addMinutes(time,mins){
+    let [h,m]=time.split(":").map(Number); let total=h*60+m+mins; total%=1440;
+    return String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0");
+  }
+
+  function renderDashboard(){
+    const u=currentUser(), p=u.profile, list=activitiesFor(todayISO());
+    $("todayLabel").textContent=formatDate(todayISO());
+    $("heroWorkHours").textContent=`${p.workStart} – ${p.workEnd}`;
+    $("heroAvailability").textContent=`Disponibilidad: ${p.morningFree} min mañana · ${p.nightFree} min noche`;
+    $("kpiPlanned").textContent=list.length;
+    $("kpiDone").textContent=list.filter(a=>a.done).length;
+    $("kpiPercent").textContent=list.length?Math.round(list.filter(a=>a.done).length/list.length*100)+"%":"0%";
+    $("todayActivities").innerHTML=list.length?list.map(activityHTML).join(""):`<div class="empty">Aún no hay actividades para hoy. Puedes añadir una o usar “Organizar mi día automáticamente”.</div>`;
+  }
+
+  function renderAgenda(){
+    const u=currentUser(), p=u.profile, list=activitiesFor(todayISO());
+    $("agendaDateLabel").textContent=formatDate(todayISO());
+    $("agendaActivities").innerHTML=list.length?list.map(activityHTML).join(""):`<div class="empty">No hay actividades planificadas.</div>`;
+    let html="";
+    if(p.workStart && p.workEnd) html+=`<div class="slot work"><strong>Trabajo</strong><div class="activity-meta">${p.workStart} – ${p.workEnd}</div></div>`;
+    list.forEach(a=>html+=`<div class="slot ${a.type==='food'?'food':a.type==='exercise'||a.type==='break'?'exercise':''}"><strong>${a.time} · ${a.name}</strong><div class="activity-meta">${a.duration} min</div></div>`);
+    $("timeline").innerHTML=html||`<div class="empty">Configura tu jornada y crea actividades.</div>`;
+  }
+
+  function renderProgress(){
+    const u=currentUser();
+    const now=new Date(); const start=new Date(now); start.setDate(now.getDate()-6);
+    const week=u.activities.filter(a=>new Date(a.date+"T12:00:00")>=new Date(start.toDateString()));
+    const done=week.filter(a=>a.done), pct=week.length?Math.round(done.length/week.length*100):0;
+    $("progressRing").style.setProperty("--p",pct);
+    $("progressPercent").textContent=pct+"%";
+    $("progressDone").textContent=done.length; $("progressTotal").textContent=week.length;
+    $("physicalMinutes").textContent=done.filter(a=>a.type==="exercise"||a.type==="break").reduce((s,a)=>s+a.duration,0);
+    $("foodCount").textContent=done.filter(a=>a.type==="food").length;
+    $("streak").textContent=Math.min(done.length,7)+" días";
+  }
+
+  function renderAll(){
+    if(!currentUser()) return;
+    renderDashboard(); renderAgenda(); renderProgress();
+  }
+
+  if(state.data.currentUser && currentUser()) enterApp();
+</script>
+</body>
+</html>
